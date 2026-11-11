@@ -279,14 +279,12 @@ export function ScenarioDetailsPage() {
   const mediaItems = useMemo(() => {
     const items = mediaQuery.data?.pages.flatMap((page) => page.data) ?? [];
 
-    if (activeTab !== ContentItemType.Video) {
-      return items;
-    }
-
-    return [...items].sort(
-      (left, right) => Number(left.isBlurred) - Number(right.isBlurred),
-    );
-  }, [activeTab, mediaQuery.data]);
+    // Unlocked media first; both groups keep the backend order.
+    return [
+      ...items.filter((media) => !media.isBlurred),
+      ...items.filter((media) => media.isBlurred),
+    ];
+  }, [mediaQuery.data]);
   const galleryItems = useMemo<ScenarioGalleryItem[]>(
     () =>
       mediaItems
