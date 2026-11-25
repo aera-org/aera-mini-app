@@ -200,6 +200,13 @@
   cursor: pointer;
 }
 
+.premiumBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+}
+
 .scrollSentinel {
   height: 1px;
 }

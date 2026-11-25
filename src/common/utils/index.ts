@@ -10,4 +10,5 @@ export {
   sortScenarios,
 } from './girls-sort';
 export { comparePlansByPeriod, formatPlanPeriod } from './plans';
-export { getSubscriptionRemaining } from './subscription';
+export { openScenarioChat } from './scenario-chat';
+export { getSubscriptionRemaining, isSubscriptionActive } from './subscription';

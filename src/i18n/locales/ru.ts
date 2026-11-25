@@ -293,6 +293,7 @@ export const ru = {
       open: 'Открыть',
       openMedia: 'Открыть медиа сценария',
       opensIn: 'Откроется через {{time}}',
+      premium: 'Premium',
       unlockAll: 'Открыть всё',
       unlockAllContent: 'Открыть весь контент',
       unlocking: 'Открываем...',

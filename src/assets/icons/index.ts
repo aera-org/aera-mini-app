@@ -8,6 +8,7 @@ export { default as ChevronRightIcon } from './chevron-right.svg?react';
 export { default as CircleDotIcon } from './circle-dot.svg?react';
 export { default as ClapperboardIcon } from './clapperboard.svg?react';
 export { default as CrossIcon } from './cross.svg?react';
+export { default as CrownIcon } from './crown.svg?react';
 export { default as DollarSignIcon } from './dollar-sign.svg?react';
 export { default as ExternalLinkIcon } from './external-link.svg?react';
 export { default as EyeOffIcon } from './eye-off.svg?react';

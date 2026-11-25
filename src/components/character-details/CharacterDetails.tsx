@@ -8,6 +8,7 @@ import { type ICharacter, type IScenario, STAGE_TO_INDEX } from '@/common/types'
 import { cn } from '@/common/utils';
 import { Card } from '@/components/card';
 import { INTIMACY_SEGMENTS, IntimacyScale } from '@/components/intimacy-scale';
+import { PremiumBadge } from '@/components/premium-badge';
 import { Typography } from '@/components/text';
 
 import s from './CharacterDetails.module.scss';
@@ -344,6 +345,9 @@ export function CharacterDetails({
                         : undefined
                     }
                   >
+                    {scenario.isPremium ? (
+                      <PremiumBadge className={s.premiumBadge} />
+                    ) : null}
                     <div
                       className={cn(s.scenarioCardBody, [
                         lockState ? s.scenarioCardBodyLocked : null,

@@ -6,7 +6,7 @@ import { GiftIcon, MessageIcon } from '@/assets/icons';
 import airIcon from '@/assets/mini/air.png';
 import type { ICharacter, IScenario } from '@/common/types';
 import { cn } from '@/common/utils';
-import { IconButton, Typography } from '@/components';
+import { IconButton, PremiumBadge, Typography } from '@/components';
 
 import s from './FeaturedGirlsSlider.module.scss';
 
@@ -108,6 +108,9 @@ export function FeaturedGirlsSlider({
           <div className={s.slideOverlay} />
           <div className={s.content}>
             <div>
+              {slideScenario?.isPremium ? (
+                <PremiumBadge className={s.premiumBadge} />
+              ) : null}
               <div className={s.titleRow}>
                 <Typography
                   as="span"

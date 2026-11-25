@@ -12,6 +12,7 @@ export { default as Modal } from './modal';
 export { BackNavigation } from './navigation/BackNavigation';
 export { BagNavigation } from './navigation/BagNavigation';
 export { Navigation } from './navigation/Navigation';
+export { PremiumBadge } from './premium-badge';
 export {
   type ScenarioGalleryItem,
   ScenarioMediaGallery,

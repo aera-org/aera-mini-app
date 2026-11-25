@@ -288,6 +288,7 @@ export const fr = {
       open: 'Ouvrir',
       openMedia: 'Ouvrir le média du scénario',
       opensIn: 'S’ouvre dans {{time}}',
+      premium: 'Premium',
       unlockAll: 'Tout déverrouiller',
       unlockAllContent: 'Déverrouiller tout le contenu',
       unlocking: 'Déverrouillage...',

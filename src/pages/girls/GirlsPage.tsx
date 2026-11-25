@@ -23,6 +23,7 @@ import {
   FeaturedGirlsSlider,
   IconButton,
   Loader,
+  PremiumBadge,
   Typography,
 } from '@/components';
 import { CUSTOM_CHARACTER_CREATE_PRICE } from '@/consts';
@@ -147,6 +148,7 @@ export function GirlsPage() {
       key={`${girl.id}-${scenario.id}`}
       onClick={() => handleActiveScenarioClick(scenario)}
     >
+      {scenario.isPremium ? <PremiumBadge className={s.premiumBadge} /> : null}
       <div className={s.cardBody}>
         <div className={s.contentRow}>
           <div className={s.textColumn}>

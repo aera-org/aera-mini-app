@@ -149,6 +149,13 @@
   cursor: pointer;
 }
 
+.premiumBadge {
+  position: absolute;
+  top: 12px;
+  left: 15px;
+  z-index: 3;
+}
+
 .scenarioCardBody {
   position: relative;
   width: 100%;

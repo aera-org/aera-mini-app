@@ -37,3 +37,10 @@ export function getSubscriptionRemaining(
     key: 'subscription.daysLeft',
   };
 }
+
+export function isSubscriptionActive(
+  subscribedUntil?: string | null,
+  now = Date.now(),
+): boolean {
+  return getSubscriptionRemaining(subscribedUntil, now).active;
+}

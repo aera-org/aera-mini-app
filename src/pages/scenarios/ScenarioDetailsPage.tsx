@@ -36,14 +36,16 @@ import {
   type IScenarioMedia,
   type MediaQuery,
   type Paginated,
+  type PremiumScenarioRouteState,
   SCENARIO_CONTENT_PRICE,
   STAGE_TO_INDEX,
   VIDEO_PRICE,
 } from '@/common/types';
-import { cn } from '@/common/utils';
+import { cn, isSubscriptionActive, openScenarioChat } from '@/common/utils';
 import {
   IntimacyScale,
   Loader,
+  PremiumBadge,
   type ScenarioGalleryItem,
   ScenarioMediaGallery,
   Typography,
@@ -150,6 +152,11 @@ export function ScenarioDetailsPage() {
   });
   const scenario = scenarioQuery.data ?? null;
   const isLocked = scenario ? !scenario.isUnlocked : false;
+  // While the user is still loading we let the click through: the bot checks
+  // the subscription on its side anyway.
+  const needsSubscription = Boolean(
+    scenario?.isPremium && user && !isSubscriptionActive(user.subscribedUntil),
+  );
 
   const mediaQuery = useInfiniteQuery({
     queryKey: scenarioKeys.media(id ?? '', activeTab, {
@@ -388,20 +395,22 @@ export function ScenarioDetailsPage() {
   const handleStartChat = () => {
     if (!scenario) return;
 
-    const botUsername = import.meta.env.VITE_BOT_USERNAME;
-    if (!botUsername) {
-      console.error('VITE_BOT_USERNAME is not set');
-      return;
-    }
     if (!scenario.slug) {
       console.error('Scenario slug is missing');
       return;
     }
 
-    TelegramWebApp.openTelegramLink(
-      `https://t.me/${botUsername}?start=s_${scenario.slug}`,
-    );
-    TelegramWebApp.close();
+    if (needsSubscription) {
+      navigate('/bag', {
+        state: {
+          source: 'premium-scenario',
+          scenarioSlug: scenario.slug,
+        } satisfies PremiumScenarioRouteState,
+      });
+      return;
+    }
+
+    openScenarioChat(scenario.slug);
   };
 
   if (scenarioQuery.isLoading) {
@@ -460,20 +469,27 @@ export function ScenarioDetailsPage() {
             >
               {scenario.name}
             </Typography>
-            <Typography
-              as="span"
-              variant="heading-sm"
-              family="brand"
-              weight={500}
-              className={s.characterName}
-            >
-              {scenario.character.name}
-            </Typography>
+            <div className={s.characterRow}>
+              <Typography
+                as="span"
+                variant="heading-sm"
+                family="brand"
+                weight={500}
+                className={s.characterName}
+              >
+                {scenario.character.name}
+              </Typography>
+              {scenario.isPremium ? <PremiumBadge /> : null}
+            </div>
           </div>
 
           <div className={s.actions}>
             <button type="button" className={s.chatButton} onClick={handleStartChat}>
-              <MessageIcon width={18} height={18} />
+              {needsSubscription ? (
+                <LockIcon width={18} height={18} />
+              ) : (
+                <MessageIcon width={18} height={18} />
+              )}
               <span>{t('scenario.chat')}</span>
             </button>
             <button type="button" className={s.generateButton} disabled>

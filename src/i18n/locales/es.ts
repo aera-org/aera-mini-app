@@ -288,6 +288,7 @@ export const es = {
       open: 'Abrir',
       openMedia: 'Abrir medios del escenario',
       opensIn: 'Abre en {{time}}',
+      premium: 'Premium',
       unlockAll: 'Desbloquear todo',
       unlockAllContent: 'Desbloquear todo el contenido',
       unlocking: 'Desbloqueando...',

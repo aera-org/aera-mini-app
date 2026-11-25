@@ -13,6 +13,18 @@
     linear-gradient(180deg, #1c1607 0%, #110e07 45%, #05070a 100%);
 }
 
+.pendingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 10, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 .statusCard {
   display: flex;
   align-items: center;

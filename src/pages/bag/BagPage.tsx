@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import TelegramWebApp from '@twa-dev/sdk';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useOutletContext } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 
+import { getMe } from '@/api/me';
 import { createPlanInvoice } from '@/api/payments';
 import { getPlans } from '@/api/plans';
 import {
@@ -20,11 +21,18 @@ import {
   ZapIcon,
 } from '@/assets/icons';
 import airIcon from '@/assets/mini/air.png';
-import { type IPlan, PlanPeriod, PlanType } from '@/common/types';
+import {
+  type IPlan,
+  PlanPeriod,
+  PlanType,
+  type PremiumScenarioRouteState,
+} from '@/common/types';
 import {
   comparePlansByPeriod,
   formatPlanPeriod,
   getSubscriptionRemaining,
+  isSubscriptionActive,
+  openScenarioChat,
 } from '@/common/utils';
 import { cn } from '@/common/utils';
 import { Card, Loader, Typography } from '@/components';
@@ -49,6 +57,23 @@ const planFeatures = [
   { key: 'hiddenScenarios', Icon: EyeOffIcon, minPlanIndex: 2 },
   { key: 'deepImmersion', Icon: LayersYIcon, minPlanIndex: 3 },
 ];
+
+// The paid status reaches the client before the backend applies the payment,
+// so the subscription is polled before the premium chat is opened.
+const SUBSCRIPTION_POLL_ATTEMPTS = 8;
+const SUBSCRIPTION_POLL_INTERVAL_MS = 1000;
+
+function getPremiumScenarioRouteState(
+  value: unknown,
+): PremiumScenarioRouteState | null {
+  if (!value || typeof value !== 'object') return null;
+
+  const state = value as Partial<PremiumScenarioRouteState>;
+  if (state.source !== 'premium-scenario') return null;
+  if (typeof state.scenarioSlug !== 'string' || !state.scenarioSlug) return null;
+
+  return state as PremiumScenarioRouteState;
+}
 
 function getDefaultPlan(plans: IPlan[]) {
   return plans.find((plan) => plan.isRecommended) ?? plans[0];
@@ -84,8 +109,21 @@ export function BagPage() {
     useOutletContext<LayoutOutletContext>();
   const launchParams = useLaunchParams();
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const premiumScenarioSlug =
+    getPremiumScenarioRouteState(location.state)?.scenarioSlug ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [isOpeningChat, setIsOpeningChat] = useState(false);
+  const isMountedRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   usePaywallOpenTracking(PlanType.Subscription);
 
   const {
@@ -147,21 +185,72 @@ export function BagPage() {
 
   const remaining = getSubscriptionRemaining(user?.subscribedUntil, now);
 
+  const waitForActiveSubscription = useCallback(async () => {
+    for (let attempt = 0; attempt < SUBSCRIPTION_POLL_ATTEMPTS; attempt += 1) {
+      if (attempt > 0) {
+        await new Promise((resolve) => {
+          window.setTimeout(resolve, SUBSCRIPTION_POLL_INTERVAL_MS);
+        });
+      }
+      if (!isMountedRef.current) return false;
+
+      try {
+        const me = await queryClient.fetchQuery({
+          queryKey: ['me'],
+          queryFn: getMe,
+          staleTime: 0,
+        });
+        if (isSubscriptionActive(me.subscribedUntil)) return true;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    return false;
+  }, [queryClient]);
+
+  const openPremiumScenarioChat = useCallback(
+    async (scenarioSlug: string) => {
+      setIsOpeningChat(true);
+      const isActive = await waitForActiveSubscription();
+      if (!isMountedRef.current) return;
+
+      if (isActive && openScenarioChat(scenarioSlug)) return;
+
+      // Subscription is not confirmed yet: return to the scenario page.
+      setIsOpeningChat(false);
+      navigate(-1);
+    },
+    [navigate, waitForActiveSubscription],
+  );
+
   const handleSubscribe = useCallback(() => {
-    if (!selectedPlan) return;
+    if (!selectedPlan || isOpeningChat) return;
     void (async () => {
       try {
         const invoiceLink = await createPlanInvoice(selectedPlan.id, launchParams);
         TelegramWebApp.openInvoice(invoiceLink, (status) => {
-          if (status === 'paid') {
-            queryClient.invalidateQueries({ queryKey: ['me'] });
+          if (status !== 'paid') return;
+
+          if (premiumScenarioSlug) {
+            void openPremiumScenarioChat(premiumScenarioSlug);
+            return;
           }
+
+          queryClient.invalidateQueries({ queryKey: ['me'] });
         });
       } catch (err) {
         console.error(err);
       }
     })();
-  }, [launchParams, queryClient, selectedPlan]);
+  }, [
+    isOpeningChat,
+    launchParams,
+    openPremiumScenarioChat,
+    premiumScenarioSlug,
+    queryClient,
+    selectedPlan,
+  ]);
 
   useEffect(() => {
     setBagUpgradeAction(() => handleSubscribe);
@@ -189,6 +278,11 @@ export function BagPage() {
 
   return (
     <div className={s.container}>
+      {isOpeningChat ? (
+        <div className={s.pendingOverlay} role="status" aria-live="polite">
+          <Loader />
+        </div>
+      ) : null}
       {remaining.active && (
         <Card className={s.statusCard}>
           <div>

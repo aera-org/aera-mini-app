@@ -1,0 +1,39 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 146, 254, 0.75);
+  background: linear-gradient(
+    135deg,
+    rgba(42, 18, 48, 0.88) 0%,
+    rgba(84, 32, 104, 0.8) 100%
+  );
+  box-shadow:
+    0 2px 10px rgba(217, 146, 254, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #eaa8ff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.icon {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

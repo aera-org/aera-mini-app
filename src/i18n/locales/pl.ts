@@ -293,6 +293,7 @@ export const pl = {
       open: 'Otwórz',
       openMedia: 'Otwórz media scenariusza',
       opensIn: 'Otwiera się za {{time}}',
+      premium: 'Premium',
       unlockAll: 'Odblokuj wszystko',
       unlockAllContent: 'Odblokuj całą zawartość',
       unlocking: 'Odblokowywanie...',

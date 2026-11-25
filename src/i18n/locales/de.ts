@@ -287,6 +287,7 @@ export const de = {
       open: 'Öffnen',
       openMedia: 'Szenario-Medien öffnen',
       opensIn: 'Öffnet in {{time}}',
+      premium: 'Premium',
       unlockAll: 'Alles freischalten',
       unlockAllContent: 'Alle Inhalte freischalten',
       unlocking: 'Wird freigeschaltet...',

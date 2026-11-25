@@ -288,6 +288,7 @@ export const it = {
       open: 'Apri',
       openMedia: 'Apri media dello scenario',
       opensIn: 'Si apre tra {{time}}',
+      premium: 'Premium',
       unlockAll: 'Sblocca tutto',
       unlockAllContent: 'Sblocca tutto il contenuto',
       unlocking: 'Sblocco...',

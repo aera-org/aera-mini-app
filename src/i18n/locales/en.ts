@@ -296,6 +296,7 @@ export const en = {
       open: 'Open',
       openMedia: 'Open scenario media',
       opensIn: 'Opens In {{time}}',
+      premium: 'Premium',
       unlockAll: 'Unlock all',
       unlockAllContent: 'Unlock all Content',
       unlocking: 'Unlocking...',
