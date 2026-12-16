@@ -18,14 +18,18 @@ function readFromRuntime(): LaunchParams | null {
   const search = new URLSearchParams(window.location.search);
   const characterName = normalizeValue(search.get('character'));
   const scenarioId = normalizeValue(search.get('scenario'));
+  const chatId = normalizeValue(search.get('chat'));
+  const paywall = normalizeValue(search.get('paywall'));
   const startParam = normalizeValue(
     TelegramWebApp.initDataUnsafe?.start_param ??
       search.get('start_param') ??
       search.get('tgWebAppStartParam') ??
       search.get('startapp'),
   );
-  if (!characterName && !scenarioId && !startParam) return null;
-  return { characterName, scenarioId, startParam };
+  if (!characterName && !scenarioId && !chatId && !paywall && !startParam) {
+    return null;
+  }
+  return { characterName, scenarioId, chatId, paywall, startParam };
 }
 
 function readFromStorage(): LaunchParams | null {
@@ -38,6 +42,8 @@ function readFromStorage(): LaunchParams | null {
     return {
       characterName: normalizeValue(parsed.characterName ?? null),
       scenarioId: normalizeValue(parsed.scenarioId ?? null),
+      chatId: normalizeValue(parsed.chatId ?? null),
+      paywall: normalizeValue(parsed.paywall ?? null),
       startParam: normalizeValue(parsed.startParam ?? null),
     };
   } catch {

@@ -9,6 +9,7 @@ import { GiftIcon } from '@/assets/icons';
 import airIcon from '@/assets/mini/air.png';
 import type { IGift } from '@/common/types';
 import { Card, Loader, Typography } from '@/components';
+import { useLaunchParams } from '@/context/useLaunchParams';
 import { useUser } from '@/context/user-context';
 
 import s from './GiftsPage.module.scss';
@@ -20,6 +21,8 @@ export function GiftsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useUser();
+  // the chat the page was opened from: the gift is for the one of that chat
+  const launchParams = useLaunchParams();
   const queryClient = useQueryClient();
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [pendingScrollGiftId, setPendingScrollGiftId] = useState<string | null>(
@@ -36,7 +39,7 @@ export function GiftsPage() {
   });
 
   const buyMutation = useMutation({
-    mutationFn: buyGift,
+    mutationFn: (giftId: string) => buyGift(giftId, launchParams.chatId),
     onSuccess: (result, giftId) => {
       if (result.shouldClose === true) {
         TelegramWebApp.close();
@@ -55,7 +58,7 @@ export function GiftsPage() {
   });
 
   const sendGiftMutation = useMutation({
-    mutationFn: sendGift,
+    mutationFn: (giftId: string) => sendGift(giftId, launchParams.chatId),
     onSuccess: () => {
       TelegramWebApp.close();
     },

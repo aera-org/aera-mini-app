@@ -22,10 +22,18 @@ export async function getGifts(): Promise<IGift[]> {
   return data.data;
 }
 
-export async function buyGift(giftId: string): Promise<BuyGiftResult> {
-  const response = await apiFetch(`/gifts/${giftId}/buy`, {
-    method: 'POST',
-  });
+// the chat the page was opened from: the gift goes to the one of that chat
+const withChat = (chatId?: string): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(chatId ? { chatId } : {}),
+});
+
+export async function buyGift(
+  giftId: string,
+  chatId?: string,
+): Promise<BuyGiftResult> {
+  const response = await apiFetch(`/gifts/${giftId}/buy`, withChat(chatId));
 
   if (!response.ok) {
     const text = await response.text();
@@ -35,10 +43,8 @@ export async function buyGift(giftId: string): Promise<BuyGiftResult> {
   return (await response.json()) as BuyGiftResult;
 }
 
-export async function sendGift(giftId: string): Promise<void> {
-  const response = await apiFetch(`/gifts/${giftId}/gift`, {
-    method: 'POST',
-  });
+export async function sendGift(giftId: string, chatId?: string): Promise<void> {
+  const response = await apiFetch(`/gifts/${giftId}/gift`, withChat(chatId));
 
   if (!response.ok) {
     const text = await response.text();
