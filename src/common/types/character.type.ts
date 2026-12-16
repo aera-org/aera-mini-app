@@ -85,6 +85,9 @@ export interface ICharacter {
   isFeatured: boolean;
   scenarios: IScenario[];
   type: CharacterType;
+  // The girlfriend mode of the character: present when the mode is on for
+  // her; hasChat — the user already has a chat with her there.
+  girlfriend?: { hasChat: boolean } | null;
 }
 
 export enum RoleplayStage {

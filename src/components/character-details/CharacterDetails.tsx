@@ -6,6 +6,7 @@ import { MessageMoreIcon } from '@/assets/icons';
 import airIcon from '@/assets/mini/air.png';
 import { type ICharacter, type IScenario, STAGE_TO_INDEX } from '@/common/types';
 import { cn } from '@/common/utils';
+import { openGirlfriendChat } from '@/common/utils/scenario-chat';
 import { Card } from '@/components/card';
 import { INTIMACY_SEGMENTS, IntimacyScale } from '@/components/intimacy-scale';
 import { PremiumBadge } from '@/components/premium-badge';
@@ -142,6 +143,21 @@ function LockIcon() {
         strokeWidth="1.8"
         strokeLinecap="round"
       />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 8.8 6c1.3 0 2.5.6 3.2 1.6A4 4 0 0 1 15.200 6a4.3 4.3 0 0 1 4.3 4.3c0 5.600-7.500 10.200-7.500 10.200Z" />
     </svg>
   );
 }
@@ -326,6 +342,61 @@ export function CharacterDetails({
         <div className={s.container}>
           <section className={s.scenariosSection}>
             <div className={s.scenariosList}>
+              {character.girlfriend ? (
+                // The girlfriend mode: not one more scenario — no picture, a
+                // card of its own kind above them. It opens her chat in the
+                // bot.
+                <button
+                  type="button"
+                  className={s.girlfriendCard}
+                  onClick={() => openGirlfriendChat(character.id)}
+                >
+                  <span className={s.girlfriendIcon} aria-hidden>
+                    <HeartIcon />
+                  </span>
+                  <span className={s.girlfriendTextBlock}>
+                    <Typography
+                      as="span"
+                      variant="heading-lg"
+                      family="brand"
+                      weight={600}
+                      className={s.girlfriendTitle}
+                    >
+                      {character.girlfriend.hasChat
+                        ? t('girls.girlfriendContinueTitle')
+                        : t('girls.girlfriendTitle')}
+                    </Typography>
+                    <Typography
+                      as="span"
+                      variant="body-md"
+                      family="system"
+                      weight={400}
+                      className={s.girlfriendSubtitle}
+                    >
+                      {character.girlfriend.hasChat
+                        ? t('girls.girlfriendContinueSubtitle', {
+                            name: character.name,
+                          })
+                        : t('girls.girlfriendSubtitle')}
+                    </Typography>
+                  </span>
+                  <span className={s.girlfriendButton}>
+                    <MessageMoreIcon width={16} height={16} />
+                    <Typography
+                      as="span"
+                      variant="body-sm"
+                      family="brand"
+                      weight={500}
+                      color="black"
+                      className={s.girlfriendButtonText}
+                    >
+                      {character.girlfriend.hasChat
+                        ? t('girls.girlfriendContinue')
+                        : t('girls.girlfriendStart')}
+                    </Typography>
+                  </span>
+                </button>
+              ) : null}
               {sortedScenarios.map((scenario) => {
                 const lockState = scenarioLockStateById.get(scenario.id) ?? null;
                 const intimacyIndex = scenarioIntimacyIndexById.get(scenario.id) ?? null;
