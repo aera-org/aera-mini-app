@@ -38,6 +38,11 @@ type ScenarioWithGirl = {
 
 const SCENARIOS_PAGE_SIZE = 10;
 
+// The featured slider and the characters list are hidden for now, so the page
+// starts right with the scenarios. Flip a flag to bring a block back.
+const SHOW_FEATURED_SLIDER: boolean = false;
+const SHOW_CHARACTERS_LIST: boolean = false;
+
 export function GirlsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -345,7 +350,9 @@ export function GirlsPage() {
   );
 
   return (
-    <div className={s.page}>
+    <div
+      className={`${s.page} ${SHOW_FEATURED_SLIDER ? '' : s.pageWithoutSlider}`}
+    >
       {isLoading ? (
         <div className={s.container}>
           <Loader />
@@ -360,7 +367,7 @@ export function GirlsPage() {
       ) : null}
       {!isLoading && !isError ? (
         <>
-          {featuredGirls.length ? (
+          {SHOW_FEATURED_SLIDER && featuredGirls.length ? (
             <FeaturedGirlsSlider
               girls={featuredGirls}
               onMessageClick={(girl) => handleCardClick(girl)}
@@ -382,7 +389,7 @@ export function GirlsPage() {
               onChange={handleTypeChange}
               disabled={isFetching}
             />
-            {girls.length ? (
+            {SHOW_CHARACTERS_LIST && girls.length ? (
               <section className={s.charactersSection}>
                 <Typography
                   as="span"

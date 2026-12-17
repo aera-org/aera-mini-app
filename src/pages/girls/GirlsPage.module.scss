@@ -8,6 +8,12 @@
   align-items: center;
 }
 
+// Without the slider the content starts right under the header (54px), so it
+// needs a gap of its own
+.pageWithoutSlider {
+  padding-top: 70px;
+}
+
 .container {
   width: 100%;
   max-width: 390px;
